@@ -1,2 +1,14 @@
-# easy_M5stick_s3_coding
-This software is like scretch but better it has most of the things for a starter.
+### This is scretch for m5 stick s3
+
+---
+
+Note this is in prototyping 
+
+---
+
+| release | version |
+|---|---|
+| Dec 1 | [v0.1](html) |
+| Dec 1 | v0.2 |
+| Dec 1 | v0.3 |
+| Dec 1 | v0.4 |
