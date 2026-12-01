@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StickS3 Blocks</title>
+<style>
+:root{--bg:#f4f5f8;--fg:#1d2230;--panel:#ffffff;--bd:#d6d9e2;--ac:#4c7dff;--ws:#ffffff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--fg:#e8eaf0;--panel:#1d2029;--bd:#323746;--ws:#1a1d25}}
+:root[data-theme="dark"]{--bg:#14161c;--fg:#e8eaf0;--panel:#1d2029;--bd:#323746;--ws:#1a1d25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--bd)}
+header h1{font-size:16px;margin:0;flex:1}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+main{flex:1;display:grid;grid-template-columns:1fr 40%;min-height:0}
+#ws{min-height:0;background:var(--ws)}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--bd);background:var(--panel);min-height:0;overflow:auto}
+aside .t{padding:8px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--bd)}
+textarea{flex:1;min-height:150px;width:100%;box-sizing:border-box;border:0;resize:none;background:var(--panel);color:var(--fg);font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px}
+.help{padding:8px 12px;font-size:12px;opacity:.75;border-top:1px solid var(--bd)}
+#simbox{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:center}
+.frame{background:#2b2f3a;padding:6px;border-radius:12px;max-width:480px;margin:0 auto}
+#scr{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000}
+.pad{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.pad button{min-width:52px;touch-action:manipulation;user-select:none}
+.bA{background:#e5483a}.bB{background:#2f9e6e}.bP{background:#6b7280}
+#stat{font-size:12px;opacity:.75;margin-top:6px;min-height:16px}
+#sel{font-size:13px;margin-top:8px}#sel input{vertical-align:middle}
+.pad input[type=number]{width:60px;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--panel);color:var(--fg)}
+#scr{cursor:grab;touch-action:none}
+.dev{background:linear-gradient(#ff8a2b,#e5601a)!important;padding:12px 12px 10px!important;border-radius:18px!important;box-shadow:0 4px 14px #0005}
+.dev #scr{outline:6px solid #111;border-radius:2px;width:calc(100% - 12px);margin:6px auto 0}
+.devb{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.devb button{border-radius:50%;width:36px;height:36px;min-width:0;padding:0;font-size:10px;font-weight:700;border:2px solid #0003}
+.devb .bA{width:58px;height:58px;font-size:16px;background:#fff;color:#c2410c}
+.devb .bB,.devb .bP{background:#7c2d12}
+#pxo{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50}#pxo[hidden]{display:none}
+#pxb{background:var(--panel);padding:12px;border-radius:12px;width:min(92vw,330px)}#pxc{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.sw{width:24px;height:24px;border-radius:5px;border:1px solid var(--bd);cursor:pointer}#pxb select,#pxb input[type=color]{padding:4px;border-radius:8px;border:1px solid var(--bd);background:var(--panel);color:var(--fg);height:34px}
+.blocklyToolboxDiv{background:var(--panel)!important}
+header{background:linear-gradient(90deg,#4c7dff,#8a5cff);border:0;box-shadow:0 2px 12px #0003}header h1{color:#fff;letter-spacing:.3px}header button.alt{color:#fff;border-color:#fff7}
+button{transition:filter .15s,transform .1s;font-weight:600}button:hover{filter:brightness(1.1)}button:active{transform:scale(.96)}
+#up{background:#22c55e}aside{box-shadow:-4px 0 18px #0002}
+.tab{background:transparent;color:var(--fg);border-radius:0;padding:4px 12px;border-bottom:2px solid transparent;font-size:13px}.tab.on{border-color:var(--ac)}
+aside .t{display:flex;gap:4px;padding:4px 8px}
+.blocklyToolboxCategoryLabel{color:var(--fg)}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:60% 40%}aside{border-left:0;border-top:1px solid var(--bd)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/en.js"></script>
+</head>
+<body>
+<header><h1>🧩 StickS3 Blocks</h1><button class="alt" id="demo">Menu demo</button><button class="alt" id="reset">Reset</button><button id="copy">Copy code</button><button id="up">⬆ Upload to StickS3</button></header>
+<main><div id="ws"></div>
+<aside><div id="simbox"><div class="frame dev"><canvas id="scr" width="240" height="135"></canvas><div class="devb"><button class="bP" id="bP">PWR</button><button class="bA" id="bA">A</button><button class="bB" id="bB">B</button></div></div>
+<div class="pad"><button id="bRun">▶ Run</button><button class="alt" id="bStop">■ Stop</button></div>
+<div class="pad"><button class="alt" id="bImg">🖼 Add image</button><button class="alt" id="bPx">👾 Pixel art</button><input type="file" id="file" accept="image/*" hidden><input type="number" id="irN" value="1" title="IR command"><button class="alt" id="bIr">📡 IR in</button></div>
+<div id="sel" hidden><b id="selName"></b> <label id="selBtnL"><input type="checkbox" id="selBtn"> make it a button</label> <label>x <input type="range" id="selSz" min="1" max="6" step="1" value="2"></label> <label>y <input type="range" id="selSy" min="1" max="6" step="1" value="2"></label> <label><input type="checkbox" id="selLk" checked> lock x+y</label></div>
+<div id="stat"></div></div>
+<div class="t"><button class="tab on" id="tIno">Arduino</button><button class="tab" id="tPy">MicroPython</button></div><textarea id="code" readonly spellcheck="false"></textarea>
+<div class="help">Arduino tab: copy into Arduino IDE (board M5StickS3, library M5Unified). MicroPython tab + Upload: StickS3 needs UIFlow2 firmware; use Chrome or Edge on the downloaded file.</div></aside></main>
+<div id="pxo" hidden><div id="pxb"><b>👾 Pixel art</b>
+<canvas id="pxc" width="256" height="256"></canvas>
+<div class="pad"><select id="pxN"><option>8</option><option selected>16</option><option>24</option><option>32</option></select><select id="pxTool"><option>Draw</option><option>Erase</option><option>Fill</option></select><input type="color" id="pxCol" value="#ff3b30"><button class="alt" id="pxC">Clear</button></div>
+<div class="pad" id="pxS"></div>
+<div class="pad"><button id="pxOk">Add to screen</button><button class="alt" id="pxX">Cancel</button></div></div></div>
+<script>
+let imgs={};try{imgs=JSON.parse(localStorage.getItem('sticks3-imgs')||'{}')}catch(_){}
+// ---------- block definitions ----------
+const D=(type,msg,args,o)=>{o=o||{};const d={type,message0:msg,colour:o.c};if(args&&args.length)d.args0=args;
+ if(o.out)d.output=o.out;else if(o.hat)d.nextStatement=null;else{d.previousStatement=null;d.nextStatement=null}return d};
+const N=(name,value)=>({type:'field_number',name,value});
+const I=(name,check)=>({type:'input_value',name,check:check||'Number'});
+const C=(name,c)=>({type:'field_colour',name,colour:c});
+const T=(name,value)=>({type:'field_input',name,text:value});
+const AB=name=>({type:'field_dropdown',name,options:[['A (front)','A'],['B (side)','B']]});
+Blockly.common.defineBlocksWithJsonArray([
+ D('when_start','when StickS3 starts',[],{c:40,hat:1}),
+ D('when_forever','forever',[],{c:40,hat:1}),
+ D('when_button','when button %1 clicked',[AB('B')],{c:40,hat:1}),
+ D('fill_screen','fill screen %1',[C('C','#000000')],{c:210}),
+ D('show_text','show %1 at x %2 y %3 width %4 colour %5 button %6 height %7',[I('T','String'),N('X',10),N('Y',10),N('SZ',2),C('C','#ffffff'),{type:'field_checkbox',name:'BTN',checked:false},N('SY',2)],{c:210}),
+ D('show_image','show image %1 at x %2 y %3 width %4 % height %5 %',[{type:'field_dropdown',name:'IMG',options:()=>{const k=Object.keys(imgs);return k.length?k.map(x=>[x,x]):[['(add an image)','']]}},N('X',0),N('Y',0),N('SC',100),N('SCY',100)],{c:210}),
+ D('when_label','when screen button %1 clicked (or physical %2)',[T('L','OK'),{type:'field_dropdown',name:'B',options:[['A','A'],['B','B'],['none','N']]}],{c:40,hat:1}),
+ D('when_ir','when IR command %1 received',[N('CMD',1)],{c:20,hat:1}),
+ D('ir_send','IR send NEC address %1 command %2',[N('A',0),N('CMD',1)],{c:20}),
+ D('ir_got','IR signal received?',[],{c:20,out:'Boolean'}),
+ D('ir_cmd','IR command',[],{c:20,out:'Number'}),
+ D('ir_addr','IR address',[],{c:20,out:'Number'}),
+ D('menu_open','open menu %1 with items %2',[T('TT','Main Menu'),T('IT','WiFi Names,Bluetooth,Battery')],{c:300}),
+ D('when_menu','when menu item %1 chosen',[T('M','WiFi Names')],{c:300,hat:1}),
+ D('menu_choice','chosen menu item',[],{c:300,out:'String'}),
+ D('wifi_list','scan and show WiFi names on screen',[],{c:160}),
+ D('timer_secs','seconds since start',[],{c:120,out:'Number'}),
+ D('wait_until','wait until %1',[I('C','Boolean')],{c:120}),
+ D('beep','beep %1 Hz for %2 ms',[N('F',880),N('MS',200)],{c:210}),
+ D('draw_circle','circle x %1 y %2 radius %3 colour %4 filled %5',[N('X',120),N('Y',68),N('R',20),C('C','#00ff00'),{type:'field_checkbox',name:'F',checked:true}],{c:210}),
+ D('draw_line','line from x %1 y %2 to x %3 y %4 colour %5',[N('X1',0),N('Y1',0),N('X2',239),N('Y2',134),C('C','#ffffff')],{c:210}),
+ D('set_brightness','screen brightness %1 (0-255)',[I('V')],{c:210}),
+ D('draw_rect','rectangle x %1 y %2 width %3 height %4 %5',[N('X',20),N('Y',20),N('W',60),N('H',40),C('C','#ff0000')],{c:210}),
+ D('wait_secs','wait %1 seconds',[I('S')],{c:210}),
+ D('battery','battery level %',[],{c:210,out:'Number'}),
+ D('btn_pressed','button %1 pressed?',[AB('B')],{c:40,out:'Boolean'}),
+ D('wifi_scan','scan WiFi networks',[],{c:160}),
+ D('wifi_count','WiFi networks found',[],{c:160,out:'Number'}),
+ D('wifi_name','WiFi name #%1',[I('I')],{c:160,out:'String'}),
+ D('wifi_rssi','WiFi signal #%1',[I('I')],{c:160,out:'Number'}),
+ D('wifi_connect','connect WiFi name %1 password %2',[T('S','MyWiFi'),T('P','password')],{c:160}),
+ D('wifi_connected','WiFi connected?',[],{c:160,out:'Boolean'}),
+ D('wifi_ip','my IP address',[],{c:160,out:'String'}),
+ D('wifi_signal','my WiFi signal (dBm)',[],{c:160,out:'Number'}),
+ D('internet_ok','internet works?',[],{c:160,out:'Boolean'}),
+ D('ble_scan','scan Bluetooth for %1 seconds',[N('S',4)],{c:260}),
+ D('ble_count','Bluetooth devices found',[],{c:260,out:'Number'}),
+ D('ble_name','Bluetooth name #%1',[I('I')],{c:260,out:'String'}),
+ D('ble_rssi','Bluetooth signal #%1',[I('I')],{c:260,out:'Number'}),
+ D('ble_adv','Bluetooth advertise %1 name %2',[{type:'field_dropdown',name:'ON',options:[['ON','1'],['OFF','0']]},T('N','StickS3')],{c:260}),
+ D('loop_i','i',[],{c:120,out:'Number'}),
+ {type:'for_i',message0:'repeat %1 times, counting i from 0',args0:[I('N')],message1:'%1',args1:[{type:'input_statement',name:'DO'}],previousStatement:null,nextStatement:null,colour:120}
+]);
+
+// ---------- Arduino generator ----------
+const gen=new Blockly.Generator('Arduino');gen.INDENT='  ';
+gen.scrub_=(b,code,only)=>{const n=b.nextConnection&&b.nextConnection.targetBlock();return code+(only?'':gen.blockToCode(n))};
+const v=(b,n,d)=>gen.valueToCode(b,n,0)||d, s=(b,n)=>gen.statementToCode(b,n), F=gen.forBlock;
+const c565=h=>`M5.Display.color565(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)})`;
+const vname=b=>'v_'+b.getField('VAR').getText().replace(/\W/g,'_');
+const q=x=>JSON.stringify(x), vi=(b,n)=>'(int)('+v(b,n,'0')+')';
+const ops={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>=',AND:'&&',OR:'||',ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/'};
+gen.vars=new Set();
+F.when_start=F.when_forever=F.when_button=F.when_label=F.when_ir=F.when_menu=()=>'';
+F.math_number=b=>[String(b.getFieldValue('NUM')),0];
+F.text=b=>['String('+q(b.getFieldValue('TEXT'))+')',0];
+F.text_join=b=>{const p=[];for(let i=0;i<b.itemCount_;i++)p.push('String('+v(b,'ADD'+i,'""')+')');return ['('+(p.join(' + ')||'String("")')+')',0]};
+F.logic_boolean=b=>[b.getFieldValue('BOOL')=='TRUE'?'true':'false',0];
+F.logic_compare=b=>['('+v(b,'A','0')+' '+ops[b.getFieldValue('OP')]+' '+v(b,'B','0')+')',0];
+F.logic_operation=b=>['('+v(b,'A','false')+' '+ops[b.getFieldValue('OP')]+' '+v(b,'B','false')+')',0];
+F.math_arithmetic=b=>{const o=b.getFieldValue('OP'),a=v(b,'A','0'),c=v(b,'B','0');return [o=='POWER'?`pow(${a},${c})`:`(${a} ${ops[o]} ${c})`,0]};
+F.variables_get=b=>{gen.vars.add(vname(b));return [vname(b),0]};
+F.variables_set=b=>{gen.vars.add(vname(b));return vname(b)+' = '+v(b,'VALUE','0')+';\n'};
+F.math_change=b=>{gen.vars.add(vname(b));return vname(b)+' += '+v(b,'DELTA','1')+';\n'};
+F.controls_if=b=>{let n=0,c='';while(b.getInput('IF'+n)){c+=(n?' else ':'')+'if ('+v(b,'IF'+n,'false')+') {\n'+s(b,'DO'+n)+'}';n++}
+ if(b.getInput('ELSE'))c+=' else {\n'+s(b,'ELSE')+'}';return c+'\n'};
+F.controls_repeat_ext=b=>'for (int r = 0; r < '+v(b,'TIMES','0')+'; r++) {\n'+s(b,'DO')+'}\n';
+F.controls_whileUntil=b=>{const c=v(b,'BOOL','false');return 'while ('+(b.getFieldValue('MODE')=='UNTIL'?'!('+c+')':c)+') {\n'+s(b,'DO')+'  delay(1);\n}\n'};
+F.for_i=b=>'for (int i = 0; i < '+vi(b,'N')+'; i++) {\n'+s(b,'DO')+'}\n';
+F.loop_i=()=>['i',0];
+F.fill_screen=b=>`M5.Display.fillScreen(${c565(b.getFieldValue('C'))});\n`;
+F.show_text=b=>`M5.Display.setTextColor(${c565(b.getFieldValue('C'))}, 0x0000);\nM5.Display.setTextSize(${b.getFieldValue('SZ')});\nM5.Display.setCursor(${b.getFieldValue('X')}, ${b.getFieldValue('Y')});\nM5.Display.print(${v(b,'T','""')});\n`;
+F.draw_circle=b=>`M5.Display.${b.getFieldValue('F')=='TRUE'?'fillCircle':'drawCircle'}(${b.getFieldValue('X')}, ${b.getFieldValue('Y')}, ${b.getFieldValue('R')}, ${c565(b.getFieldValue('C'))});\n`;
+F.draw_line=b=>`M5.Display.drawLine(${b.getFieldValue('X1')}, ${b.getFieldValue('Y1')}, ${b.getFieldValue('X2')}, ${b.getFieldValue('Y2')}, ${c565(b.getFieldValue('C'))});\n`;
+F.set_brightness=b=>`M5.Display.setBrightness((int)(${v(b,'V','128')}));\n`;
+F.math_modulo=b=>[`((int)(${v(b,'DIVIDEND','0')}) % (int)(${v(b,'DIVISOR','1')}))`,0];
+F.menu_open=b=>`menuOpenFn(${q(b.getFieldValue('TT'))}, ${q(b.getFieldValue('IT'))});\n`;
+F.menu_choice=()=>['menuSel',0];
+F.wifi_list=()=>'wifiShowList();\n';
+F.timer_secs=()=>['(millis() / 1000.0)',0];
+F.wait_until=b=>`while (!(${v(b,'C','true')})) { M5.update(); delay(10); }\n`;
+F.beep=b=>`M5.Speaker.tone(${b.getFieldValue('F')}, ${b.getFieldValue('MS')});\n`;
+F.logic_negate=b=>['!('+v(b,'BOOL','false')+')',0];
+F.math_random_int=b=>[`random((long)(${v(b,'FROM','0')}), (long)(${v(b,'TO','10')}) + 1)`,0];
+F.text_length=b=>[`String(${v(b,'VALUE','""')}).length()`,0];
+const iname=n=>'img_'+n.replace(/\W/g,'_');
+F.show_text=b=>{const sz=b.getFieldValue('SZ'),sy=b.getFieldValue('SY')||sz,x=b.getFieldValue('X'),y=b.getFieldValue('Y'),c=c565(b.getFieldValue('C'));
+ const box=b.getFieldValue('BTN')=='TRUE'?`  M5.Display.drawRoundRect(${x} - 4, ${y} - 4, t_.length() * ${6*sz} + 8, ${8*sy+8}, 5, ${c});\n`:'';
+ return `{\n  String t_ = String(${v(b,'T','""')});\n${box}  M5.Display.setTextColor(${c}, 0x0000);\n  M5.Display.setTextSize(${sz}, ${sy});\n  M5.Display.setCursor(${x}, ${y});\n  M5.Display.print(t_);\n}\n`};
+F.show_image=b=>{const n=b.getFieldValue('IMG');if(!imgs[n])return '';const m=imgs[n],iw=Math.round(m.w*(b.getFieldValue('SC')||100)/100),ih=Math.round(m.h*(b.getFieldValue('SCY')||b.getFieldValue('SC')||100)/100),k=n+'_'+iw+'x'+ih;gen.imgs.set(k,{n,iw,ih});return `M5.Display.drawPng(${iname(k)}, sizeof(${iname(k)}), ${b.getFieldValue('X')}, ${b.getFieldValue('Y')});\n`};
+F.ir_send=b=>`irSendNEC(${b.getFieldValue('A')}, ${b.getFieldValue('CMD')});\n`;
+F.ir_got=()=>['irNew',0];F.ir_cmd=()=>['irCmd',0];F.ir_addr=()=>['irAddr',0];
+F.draw_rect=b=>`M5.Display.fillRect(${b.getFieldValue('X')}, ${b.getFieldValue('Y')}, ${b.getFieldValue('W')}, ${b.getFieldValue('H')}, ${c565(b.getFieldValue('C'))});\n`;
+F.wait_secs=b=>`delay((int)(1000 * (${v(b,'S','1')})));\n`;
+F.battery=()=>['(int)M5.Power.getBatteryLevel()',0];
+F.btn_pressed=b=>[`M5.Btn${b.getFieldValue('B')}.isPressed()`,0];
+F.wifi_scan=()=>'WiFi.mode(WIFI_STA);\nWiFi.disconnect();\nwifiCount = WiFi.scanNetworks();\n';
+F.wifi_count=()=>['wifiCount',0];
+F.wifi_name=b=>[`WiFi.SSID(${vi(b,'I')})`,0];
+F.wifi_rssi=b=>[`WiFi.RSSI(${vi(b,'I')})`,0];
+F.wifi_connect=b=>`WiFi.mode(WIFI_STA);\nWiFi.begin(${q(b.getFieldValue('S'))}, ${q(b.getFieldValue('P'))});\n{ uint32_t t0 = millis(); while (WiFi.status() != WL_CONNECTED && millis() - t0 < 12000) delay(200); }\n`;
+F.wifi_connected=()=>['(WiFi.status() == WL_CONNECTED)',0];
+F.wifi_ip=()=>['WiFi.localIP().toString()',0];
+F.wifi_signal=()=>['WiFi.RSSI()',0];
+F.internet_ok=()=>['internetOK()',0];
+F.ble_scan=b=>`bleScan(${b.getFieldValue('S')});\n`;
+F.ble_count=()=>['(int)bleNames.size()',0];
+F.ble_name=b=>[`bleName(${vi(b,'I')})`,0];
+F.ble_rssi=b=>[`bleRssiAt(${vi(b,'I')})`,0];
+F.ble_adv=b=>`bleAdv(${b.getFieldValue('ON')=='1'}, ${q(b.getFieldValue('N'))});\n`;
+
+const PRE=`#include <M5Unified.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <BLEDevice.h>
+#include <BLEScan.h>
+#include <BLEAdvertisedDevice.h>
+#include <BLEServer.h>
+#include <vector>
+
+int wifiCount = 0;
+std::vector<String> bleNames;
+std::vector<int> bleRssi;
+bool bleReady = false;
+BLEAdvertising* bleAdvertising = nullptr;
+
+static BLEScanResults* asPtr(BLEScanResults& r) { return &r; }
+static BLEScanResults* asPtr(BLEScanResults* r) { return r; }
+
+void bleScan(int sec) {
+  if (!bleReady) { BLEDevice::init("StickS3"); bleReady = true; }
+  BLEScan* scan = BLEDevice::getScan();
+  scan->setActiveScan(true);
+  auto raw = scan->start(sec, false);
+  BLEScanResults* res = asPtr(raw);
+  bleNames.clear(); bleRssi.clear();
+  for (int k = 0; k < res->getCount(); k++) {
+    BLEAdvertisedDevice d = res->getDevice(k);
+    String n = d.getName().c_str();
+    if (n.length() == 0) n = d.getAddress().toString().c_str();
+    bleNames.push_back(n); bleRssi.push_back(d.getRSSI());
+  }
+  scan->clearResults();
+}
+void bleAdv(bool on, const char* name) {
+  if (!bleReady) { BLEDevice::init(name); bleReady = true; }
+  if (!bleAdvertising) {
+    BLEDevice::createServer()->createService("12345678-1234-1234-1234-1234567890ab")->start();
+    bleAdvertising = BLEDevice::getAdvertising();
+    bleAdvertising->addServiceUUID("12345678-1234-1234-1234-1234567890ab");
+  }
+  if (on) bleAdvertising->start(); else bleAdvertising->stop();
+}
+String bleName(int k) { return (k >= 0 && k < (int)bleNames.size()) ? bleNames[k] : String(""); }
+int bleRssiAt(int k) { return (k >= 0 && k < (int)bleRssi.size()) ? bleRssi[k] : 0; }
+bool internetOK() {
+  HTTPClient h; h.setTimeout(5000);
+  h.begin("http://connectivitycheck.gstatic.com/generate_204");
+  int c = h.GET(); h.end();
+  return c == 204 || c == 200;
+}
+`;
+const ind=t=>t.split('\n').map(l=>l?'  '+l:l).join('\n');
+
+const IRC=`
+#define IR_TX_PIN 46   // StickS3 IR transmitter
+#define IR_RX_PIN 42   // StickS3 IR receiver (must use RMT)
+int irAddr = 0, irCmd = 0; bool irNew = false;
+static rmt_channel_handle_t irChan = NULL;
+static QueueHandle_t irQ;
+static rmt_symbol_word_t irBuf[128];
+static rmt_receive_config_t irCfg = {1250, 12000000};
+static bool IRAM_ATTR irDone(rmt_channel_handle_t ch, const rmt_rx_done_event_data_t* e, void* u) {
+  BaseType_t w = pdFALSE;
+  xQueueSendFromISR((QueueHandle_t)u, e, &w);
+  return w == pdTRUE;
+}
+void irBegin() {
+  ledcAttach(IR_TX_PIN, 38000, 8);
+  ledcWrite(IR_TX_PIN, 0);
+  rmt_rx_channel_config_t c = {};
+  c.gpio_num = (gpio_num_t)IR_RX_PIN;
+  c.clk_src = RMT_CLK_SRC_DEFAULT;
+  c.resolution_hz = 1000000;
+  c.mem_block_symbols = 128;
+  rmt_new_rx_channel(&c, &irChan);
+  irQ = xQueueCreate(1, sizeof(rmt_rx_done_event_data_t));
+  rmt_rx_event_callbacks_t cb = {};
+  cb.on_recv_done = irDone;
+  rmt_rx_register_event_callbacks(irChan, &cb, irQ);
+  rmt_enable(irChan);
+  rmt_receive(irChan, irBuf, sizeof(irBuf), &irCfg);
+}
+bool irPoll() {
+  rmt_rx_done_event_data_t e;
+  if (xQueueReceive(irQ, &e, 0) != pdTRUE) return false;
+  bool ok = false;
+  if (e.num_symbols >= 34 && abs((int)e.received_symbols[0].duration0 - 9000) < 1500) {
+    uint32_t raw = 0;
+    for (int i = 0; i < 32; i++) if (e.received_symbols[i + 1].duration1 > 1000) raw |= (1UL << i);
+    irAddr = raw & 0xFF; irCmd = (raw >> 16) & 0xFF; ok = true;
+  }
+  rmt_receive(irChan, irBuf, sizeof(irBuf), &irCfg);
+  return ok;
+}
+static void irMark(int us) { ledcWrite(IR_TX_PIN, 85); delayMicroseconds(us); }
+static void irSpace(int us) { ledcWrite(IR_TX_PIN, 0); if (us) delayMicroseconds(us); }
+void irSendNEC(uint8_t a, uint8_t c) {
+  uint32_t raw = a | ((uint32_t)(uint8_t)~a << 8) | ((uint32_t)c << 16) | ((uint32_t)(uint8_t)~c << 24);
+  irMark(9000); irSpace(4500);
+  for (int i = 0; i < 32; i++) { irMark(560); irSpace((raw >> i) & 1 ? 1690 : 560); }
+  irMark(560); irSpace(0);
+}
+`;
+const MNC=`
+String menuTitle, menuItems[12], menuSel;
+int menuN = 0, menuIdx = 0; bool menuOpen = false, menuNew = false;
+void menuDraw() {
+  auto& d = M5.Display;
+  d.fillScreen(0x0000);
+  d.setTextSize(2);
+  d.setTextColor(0x04FF, 0x0000);
+  d.setCursor(4, 4);
+  d.print(menuTitle);
+  int first = max(0, min(menuIdx - 2, menuN - 5));
+  for (int i = 0; i < 5 && first + i < menuN; i++) {
+    int y = 26 + i * 21;
+    bool s = (first + i == menuIdx);
+    d.fillRoundRect(2, y, 236, 19, 4, s ? 0x07E0 : 0x0000);
+    d.setTextColor(s ? 0x0000 : 0xFFFF, s ? 0x07E0 : 0x0000);
+    d.setCursor(8, y + 2);
+    d.print(menuItems[first + i]);
+  }
+}
+void menuOpenFn(const char* title, const char* csv) {
+  menuTitle = title; menuN = 0;
+  String s = csv; int st = 0;
+  while (menuN < 12) {
+    int c = s.indexOf(',', st);
+    String it = s.substring(st, c < 0 ? s.length() : c);
+    it.trim();
+    menuItems[menuN++] = it;
+    if (c < 0) break;
+    st = c + 1;
+  }
+  menuIdx = 0; menuOpen = true; menuDraw();
+}
+void menuUpdate() {
+  menuNew = false;
+  if (!menuOpen) return;
+  if (M5.BtnB.wasClicked()) { menuIdx = (menuIdx + 1) % menuN; menuDraw(); }
+  if (M5.BtnA.wasClicked()) { menuSel = menuItems[menuIdx]; menuOpen = false; menuNew = true; }
+}
+`;
+const WLC=`
+void wifiShowList() {
+  auto& d = M5.Display;
+  d.fillScreen(0x0000); d.setTextSize(1); d.setTextColor(0xFFFF, 0x0000); d.setCursor(4, 4); d.print("Scanning...");
+  WiFi.mode(WIFI_STA); WiFi.disconnect();
+  int n = WiFi.scanNetworks(); wifiCount = n < 0 ? 0 : n;
+  d.fillScreen(0x0000); d.setTextColor(0x04FF, 0x0000); d.setCursor(4, 4); d.printf("WiFi networks: %d", wifiCount);
+  d.setTextColor(0xFFFF, 0x0000);
+  for (int i = 0; i < wifiCount && i < 11; i++) { d.setCursor(4, 18 + i * 10); d.printf("%s %d", WiFi.SSID(i).substring(0, 26).c_str(), WiFi.RSSI(i)); }
+}
+`;
+function generate(){
+ gen.vars=new Set();gen.imgs=new Map();let st='',lp='';const ir=ws.getAllBlocks().some(b=>/^ir_|^when_ir/.test(b.type)),mn=ws.getAllBlocks().some(b=>/^menu_|^when_menu/.test(b.type)),wl=ws.getAllBlocks().some(b=>b.type=='wifi_list');
+ ws.getTopBlocks(true).forEach(b=>{
+  if(b.type=='when_start')st+=ind(gen.blockToCode(b));
+  else if(b.type=='when_forever')lp+=ind(gen.blockToCode(b));
+  else if(b.type=='when_menu')lp+=`  if (menuNew && menuSel == ${q(b.getFieldValue('M'))}) {\n${ind(ind(gen.blockToCode(b)))}  }\n`;
+  else if(b.type=='when_ir')lp+=`  if (irNew && irCmd == ${b.getFieldValue('CMD')}) {\n${ind(ind(gen.blockToCode(b)))}  }\n`;
+  else if(b.type=='when_label'&&b.getFieldValue('B')!='N')lp+=`  if (M5.Btn${b.getFieldValue('B')}.wasClicked()) {\n${ind(ind(gen.blockToCode(b)))}  }\n`;
+  else if(b.type=='when_button')lp+=`  if (M5.Btn${b.getFieldValue('B')}.wasClicked()) {\n${ind(ind(gen.blockToCode(b)))}  }\n`;
+ });
+ const vars=[...gen.vars].map(x=>'float '+x+' = 0;').join('\n');
+ const pre=PRE.replace('#include <vector>\n','#include <vector>\n'+(ir?'#include "driver/rmt_rx.h"\n':''))+(ir?IRC:'')+(mn?MNC:'')+(wl?WLC:'');
+ const ims=[...gen.imgs].map(([k,{n,iw,ih}])=>{const el=imC[n]||(imC[n]=Object.assign(new Image(),{src:imgs[n].url})),cv2=document.createElement('canvas');cv2.width=iw;cv2.height=ih;const g2=cv2.getContext('2d');g2.imageSmoothingEnabled=!imgs[n].px;g2.imageSmoothingQuality='high';g2.drawImage(el,0,0,iw,ih);const h=[...atob(cv2.toDataURL('image/png').split(',')[1])].map(ch=>'0x'+ch.charCodeAt(0).toString(16).padStart(2,'0'));let o='const uint8_t '+iname(k)+'[] PROGMEM = {\n';for(let i=0;i<h.length;i+=20)o+='  '+h.slice(i,i+20).join(',')+',\n';return o+'};\n'}).join('');
+ return pre+ims+(vars?vars+'\n':'')+'\nvoid setup() {\n  auto cfg = M5.config();\n  M5.begin(cfg);\n  M5.Display.setRotation(1);\n  M5.Display.fillScreen(0x0000);\n'+(ir?'  M5.Speaker.end();\n  M5.Power.setExtOutput(true, m5::ext_none);\n  irBegin();\n':'')+st+'}\n\nvoid loop() {\n  M5.update();\n'+(ir?'  irNew = irPoll();\n':'')+(mn?'  menuUpdate();\n':'')+lp+'  delay(10);\n}\n';
+}
+
+// ---------- toolbox ----------
+const blk=(t,i)=>'<block type="'+t+'">'+(i||'')+'</block>';
+const val=(n,x)=>'<value name="'+n+'">'+x+'</value>';
+const num=n=>'<shadow type="math_number"><field name="NUM">'+n+'</field></shadow>';
+const txt=t=>'<shadow type="text"><field name="TEXT">'+t+'</field></shadow>';
+const cat=(n,c,x,extra)=>'<category name="'+n+'" colour="'+c+'"'+(extra||'')+'>'+x+'</category>';
+const idx=t=>blk(t,val('I','<block type="loop_i"></block>'));
+const tb='<xml>'+
+ cat('Events',40,blk('when_start')+blk('when_forever')+blk('when_button')+blk('when_label')+blk('btn_pressed'))+
+ cat('Display',210,blk('fill_screen')+blk('show_text',val('T',txt('Hello')))+blk('draw_rect')+blk('wait_secs',val('S',num(1)))+blk('draw_circle')+blk('draw_line')+blk('set_brightness',val('V',num(128)))+blk('show_image')+blk('beep')+blk('battery'))+
+ cat('IR',20,blk('ir_send')+blk('when_ir')+blk('ir_got')+blk('ir_cmd')+blk('ir_addr'))+
+ cat('Menu',300,blk('menu_open')+blk('when_menu')+blk('menu_choice'))+
+ cat('WiFi',160,blk('wifi_list')+blk('wifi_scan')+blk('wifi_count')+idx('wifi_name')+idx('wifi_rssi')+blk('wifi_connect')+blk('wifi_connected')+blk('wifi_ip')+blk('wifi_signal')+blk('internet_ok'))+
+ cat('Bluetooth',260,blk('ble_scan')+blk('ble_count')+idx('ble_name')+idx('ble_rssi')+blk('ble_adv'))+
+ cat('Control',120,blk('controls_if')+'<block type="controls_if"><mutation else="1"></mutation></block>'+blk('controls_repeat_ext',val('TIMES',num(10)))+blk('for_i',val('N',num(5)))+blk('loop_i')+blk('controls_whileUntil')+blk('wait_until')+blk('timer_secs'))+
+ cat('Logic',210,blk('logic_compare')+blk('logic_operation')+blk('logic_negate')+blk('logic_boolean'))+
+ cat('Math',230,blk('math_number')+blk('math_modulo',val('DIVIDEND',num(10))+val('DIVISOR',num(3)))+blk('math_random_int',val('FROM',num(1))+val('TO',num(10)))+blk('math_arithmetic',val('A',num(1))+val('B',num(1))))+
+ cat('Text',290,blk('text')+blk('text_join')+blk('text_length',val('VALUE',txt('hello'))))+
+ cat('Variables',330,'',' custom="VARIABLE"')+
+'</xml>';
+
+// ---------- simulator (virtual StickS3 screen) ----------
+const cv=document.getElementById('scr'),cx=cv.getContext('2d'),stat=document.getElementById('stat');
+const NOTE='Simulator: WiFi and Bluetooth results are demo data';
+let runId=0,vars={},clicks={A:0,B:0,L:null},down={A:0,B:0},sim={conn:0,nets:[],ble:[],iv:0},items=[],sel=null,imC={},irQ=[],menu={open:0,items:[],idx:0,sel:'',nw:0},t0=performance.now();
+const NETS=[['HomeWiFi',-45],['Cafe_Free',-68],['Neighbor_5G',-81]],BLES=[['Phone',-52],['Earbuds',-66],['Watch',-79]];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const nv=x=>typeof x==='number'?x:parseFloat(x)||0;
+function clr(c){items=[];cx.fillStyle=c||'#000';cx.fillRect(0,0,240,135)}
+function drawText(t,x,y,z,col,zy,bg){zy=zy||z;cx.font='8px monospace';cx.textBaseline='top';[...t].forEach((ch,i)=>{cx.save();cx.translate(x+i*6*z,y);cx.scale(z,zy);cx.fillStyle=bg||'#000';cx.fillRect(0,0,6,8);cx.fillStyle=col;cx.fillText(ch,0,0);cx.restore()})}
+function simMenu(){clr();drawText(menu.title,4,4,2,'#00a0ff');const n=menu.items.length,first=Math.max(0,Math.min(menu.idx-2,n-5));
+ for(let i=0;i<5&&first+i<n;i++){const y=26+i*21,s=first+i===(menu.hv>=0?menu.hv:menu.idx);cx.fillStyle=s?'#00ff00':'#000';cx.beginPath();cx.roundRect(2,y,236,19,4);cx.fill();drawText(menu.items[first+i],8,y+2,2,s?'#000':'#fff',null,s?'#00ff00':'#000')}}
+function beep(f,ms){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();g.gain.value=.05;o.frequency.value=f;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+ms/1000)}catch(_){}}
+function ev(b){if(!b)return 0;const f=k=>b.getFieldValue(k),g=k=>ev(b.getInputTargetBlock(k));
+ switch(b.type){
+  case 'math_number':return +f('NUM');
+  case 'text':return f('TEXT');
+  case 'logic_boolean':return f('BOOL')==='TRUE';
+  case 'logic_compare':{const a=g('A'),c=g('B');return {EQ:a==c,NEQ:a!=c,LT:a<c,LTE:a<=c,GT:a>c,GTE:a>=c}[f('OP')]}
+  case 'logic_operation':return f('OP')==='AND'?(g('A')&&g('B')):(g('A')||g('B'));
+  case 'math_arithmetic':{const a=nv(g('A')),c=nv(g('B'));return {ADD:a+c,MINUS:a-c,MULTIPLY:a*c,DIVIDE:c?a/c:0,POWER:Math.pow(a,c)}[f('OP')]}
+  case 'text_join':{let s='';for(let i=0;i<b.itemCount_;i++)s+=g('ADD'+i);return s}
+  case 'variables_get':return vars[b.getField('VAR').getText()]||0;
+  case 'loop_i':return sim.iv;
+  case 'battery':return 87;
+  case 'btn_pressed':return !!down[f('B')];
+  case 'wifi_count':return sim.nets.length;
+  case 'wifi_name':return (sim.nets[g('I')]||[''])[0];
+  case 'wifi_rssi':return (sim.nets[g('I')]||[0,0])[1];
+  case 'wifi_connected':case 'internet_ok':return !!sim.conn;
+  case 'wifi_ip':return sim.conn?'192.168.1.42':'0.0.0.0';
+  case 'wifi_signal':return sim.conn?-48:0;
+  case 'math_modulo':{const c=nv(g('DIVISOR'));return c?nv(g('DIVIDEND'))%c:0}
+  case 'menu_choice':return menu.sel;
+  case 'timer_secs':return (performance.now()-t0)/1000;
+  case 'logic_negate':return !g('BOOL');
+  case 'math_random_int':{const a=nv(g('FROM')),c=nv(g('TO'));return Math.floor(Math.min(a,c)+Math.random()*(Math.abs(c-a)+1))}
+  case 'text_length':return String(g('VALUE')).length;
+  case 'ir_got':return !!sim.irNow;
+  case 'ir_cmd':return sim.irLast.cmd;
+  case 'ir_addr':return sim.irLast.addr;
+  case 'ble_count':return sim.ble.length;
+  case 'ble_name':return (sim.ble[g('I')]||[''])[0];
+  case 'ble_rssi':return (sim.ble[g('I')]||[0,0])[1];
+ }return 0}
+async function chain(b,id){for(;b;b=b.getNextBlock()){if(id!==runId)throw 0;await step(b,id)}}
+async function step(b,id){
+ const f=k=>b.getFieldValue(k),g=k=>ev(b.getInputTargetBlock(k)),body=()=>chain(b.getInputTargetBlock('DO'),id);
+ switch(b.type){
+  case 'fill_screen':clr(f('C'));break;
+  case 'show_text':{const t=String(g('T')),x=+f('X'),y=+f('Y'),z=+f('SZ'),zy=+f('SY')||z,w=t.length*6*z,h=8*zy,bt=f('BTN')==='TRUE',o=bt?4:0;
+   drawText(t,x,y,z,f('C'),zy);if(bt){cx.strokeStyle=f('C');cx.lineWidth=2;cx.beginPath();cx.roundRect(x-4,y-4,w+8,h+8,5);cx.stroke()}
+   items.push({b,x:x-o,y:y-o,w:w+2*o,h:h+2*o,o,bt,label:t});break}
+  case 'show_image':{const n=f('IMG'),m=imgs[n];if(!m)break;if(!imC[n]){imC[n]=new Image();imC[n].src=m.url;await imC[n].decode().catch(()=>0);render()}
+   const sc=(+f('SC')||100)/100,sy=(+f('SCY')||+f('SC')||100)/100,iw=Math.round(m.w*sc),ih=Math.round(m.h*sy);cx.imageSmoothingEnabled=!m.px;cx.imageSmoothingQuality='high';cx.drawImage(imC[n],+f('X'),+f('Y'),iw,ih);items.push({b,x:+f('X'),y:+f('Y'),w:iw,h:ih,o:0,label:n});break}
+  case 'draw_circle':{cx.fillStyle=cx.strokeStyle=f('C');cx.lineWidth=1;cx.beginPath();cx.arc(+f('X'),+f('Y'),+f('R'),0,7);f('F')==='TRUE'?cx.fill():cx.stroke();break}
+  case 'draw_line':{cx.strokeStyle=f('C');cx.lineWidth=1;cx.beginPath();cx.moveTo(+f('X1'),+f('Y1'));cx.lineTo(+f('X2'),+f('Y2'));cx.stroke();break}
+  case 'set_brightness':cv.style.opacity=String(.25+.75*Math.max(0,Math.min(255,nv(g('V'))))/255);break;
+  case 'menu_open':menu={open:1,items:f('IT').split(',').map(s=>s.trim()),idx:0,sel:'',nw:0,title:f('TT')};simMenu();break;
+  case 'wifi_list':{clr();drawText('Scanning...',4,4,1,'#fff');await sleep(600);sim.nets=NETS;clr();drawText('WiFi networks: '+NETS.length,4,4,1,'#00a0ff');NETS.forEach((n,i)=>drawText((n[0]+' '+n[1]).slice(0,26),4,18+i*10,1,'#fff'));break}
+  case 'wait_until':while(!g('C')){if(id!==runId)throw 0;await sleep(20)}break;
+  case 'beep':beep(+f('F'),+f('MS'));break;
+  case 'ir_send':stat.textContent='IR sent: address '+f('A')+', command '+f('CMD');irQ.push({cmd:+f('CMD'),addr:+f('A')});break;
+  case 'draw_rect':cx.fillStyle=f('C');cx.fillRect(+f('X'),+f('Y'),+f('W'),+f('H'));break;
+  case 'wait_secs':await sleep(nv(g('S'))*1000);break;
+  case 'variables_set':vars[b.getField('VAR').getText()]=g('VALUE');break;
+  case 'math_change':{const k=b.getField('VAR').getText();vars[k]=nv(vars[k])+nv(g('DELTA'));break}
+  case 'controls_if':{let n=0;while(b.getInput('IF'+n)){if(g('IF'+n)){await chain(b.getInputTargetBlock('DO'+n),id);return}n++}
+   if(b.getInput('ELSE'))await chain(b.getInputTargetBlock('ELSE'),id);break}
+  case 'controls_repeat_ext':{const n=nv(g('TIMES'));for(let k=0;k<n;k++)await body();break}
+  case 'controls_whileUntil':{const u=f('MODE')==='UNTIL';while(!!g('BOOL')!==u){await body();await sleep(1)}break}
+  case 'for_i':{const n=nv(g('N'));for(let k=0;k<n;k++){sim.iv=k;await body()}break}
+  case 'wifi_scan':await sleep(600);sim.nets=NETS;break;
+  case 'wifi_connect':await sleep(800);sim.conn=1;break;
+  case 'ble_scan':await sleep(nv(f('S'))*250);sim.ble=BLES;break;
+  case 'ble_adv':stat.textContent='Bluetooth advertising: '+(f('ON')==='1'?'ON as "'+f('N')+'"':'OFF');break;
+ }}
+async function start(){const id=++runId;vars={};clicks={A:0,B:0};sim={conn:0,nets:[],ble:[],iv:0,irNow:null,irLast:{cmd:0,addr:0}};irQ=[];menu={open:0,items:[],idx:0,sel:'',nw:0};t0=performance.now();clr();stat.textContent=NOTE;
+ const tops=ws.getTopBlocks(true);
+ try{for(const b of tops)if(b.type==='when_start')await chain(b.getNextBlock(),id);
+  while(id===runId){const ck=clicks;clicks={A:0,B:0,L:null};sim.irNow=irQ.shift()||null;if(sim.irNow)sim.irLast=sim.irNow;menu.nw=0;if(menu.open){if(ck.B){menu.idx=(menu.idx+1)%menu.items.length;simMenu()}if(ck.A){menu.sel=menu.items[menu.idx];menu.open=0;menu.nw=1}}for(const b of tops){const k=b.getFieldValue('B');
+   if(b.type==='when_forever')await chain(b.getNextBlock(),id);
+   else if(b.type==='when_button'&&ck[k])await chain(b.getNextBlock(),id);
+   else if(b.type==='when_label'&&(ck.L===b.getFieldValue('L')||(k!=='N'&&ck[k])))await chain(b.getNextBlock(),id);
+   else if(b.type==='when_menu'&&menu.nw&&menu.sel===b.getFieldValue('M'))await chain(b.getNextBlock(),id);
+   else if(b.type==='when_ir'&&sim.irNow&&sim.irNow.cmd===+b.getFieldValue('CMD'))await chain(b.getNextBlock(),id)}
+   await sleep(20)}}catch(e){if(e)console.error(e)}}
+
+// ---------- start ----------
+const starter='<xml><block type="when_start" x="30" y="30"><next><block type="fill_screen"><next><block type="show_text"><value name="T"><shadow type="text"><field name="TEXT">Hello StickS3</field></shadow></value></block></next></block></next></block></xml>';
+const ws=Blockly.inject('ws',{toolbox:tb,renderer:'zelos',media:'',sounds:false,trashcan:false,zoom:{controls:false,wheel:true,startScale:.85},grid:{spacing:24,length:2,colour:'#8885',snap:true}});
+const KEY='sticks3-blocks';
+function load(txt){ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(txt),ws);['score','x','y'].forEach(n=>{if(!ws.getVariable(n))ws.createVariable(n)})}
+try{load(localStorage.getItem(KEY)||starter)}catch(e){load(starter)}
+const codeEl=document.getElementById('code');
+let mode='ino';function render(){try{codeEl.value=mode==='ino'?generate():genPy()}catch(e){codeEl.value='// '+e.message}}
+ws.addChangeListener(e=>{if(e.isUiEvent)return;render();try{localStorage.setItem(KEY,Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws)))}catch(_){}});
+render();
+addEventListener('resize',()=>Blockly.svgResize(ws));
+['A','B'].forEach(k=>{const el=document.getElementById('b'+k);
+ el.onpointerdown=()=>{down[k]=1};
+ el.onpointerup=()=>{if(down[k]){down[k]=0;clicks[k]=1}};
+ el.onpointerleave=()=>{down[k]=0}});
+document.getElementById('bRun').onclick=start;
+document.getElementById('bP').onclick=start;
+document.getElementById('bStop').onclick=()=>{runId++;stat.textContent='Stopped'};
+let tmr;ws.addChangeListener(e=>{if(e.isUiEvent)return;clearTimeout(tmr);tmr=setTimeout(start,700)});
+const selBox=document.getElementById('sel'),selName=document.getElementById('selName'),selBtn=document.getElementById('selBtn'),fileEl=document.getElementById('file'),selSz=document.getElementById('selSz'),selSy=document.getElementById('selSy'),selLk=document.getElementById('selLk'),selBtnL=document.getElementById('selBtnL');
+const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*240/r.width,(e.clientY-r.top)*135/r.height]};
+const menuRow=e=>{const [mx,my]=pt(e);if(mx<2||mx>238)return -1;const n=menu.items.length,first=Math.max(0,Math.min(menu.idx-2,n-5)),i=Math.floor((my-26)/21);return (i>=0&&i<5&&first+i<n&&my-26-i*21<19)?first+i:-1};
+let drag=null;
+cv.onpointerdown=e=>{if(menu.open){const r=menuRow(e);if(r>=0){menu.idx=r;menu.hv=-1;clicks.A=1}return}const [px,py]=pt(e);const it=[...items].reverse().find(i=>px>=i.x&&px<=i.x+i.w&&py>=i.y&&py<=i.y+i.h);
+ if(!it){sel=null;selBox.hidden=true;return}
+ sel=it;const tx=it.b.type==='show_text';selBox.hidden=false;selBtnL.hidden=!tx;selName.textContent=tx?'“'+it.label+'”':it.label;
+ const r=tx?[0.5,8,0.5]:[10,1000,10];for(const e of [selSz,selSy]){e.min=r[0];e.max=r[1];e.step=r[2]}
+ if(tx){selBtn.checked=it.bt;selSz.value=it.b.getFieldValue('SZ');selSy.value=it.b.getFieldValue('SY')}else{selSz.value=it.b.getFieldValue('SC');selSy.value=it.b.getFieldValue('SCY')}
+ selLk.checked=selSz.value===selSy.value;
+ cv.setPointerCapture(e.pointerId);drag={it,dx:px-it.x,dy:py-it.y,moved:false,snap:cx.getImageData(0,0,240,135)}};
+cv.onpointermove=e=>{if(!drag){if(menu.open){const r=menuRow(e);cv.style.cursor=r>=0?'pointer':'default';if(r!==menu.hv){menu.hv=r;simMenu()}}else cv.style.cursor='grab';return}const [px,py]=pt(e),i=drag.it;
+ drag.nx=Math.max(0,Math.min(240-i.w,px-drag.dx));drag.ny=Math.max(0,Math.min(135-i.h,py-drag.dy));drag.moved=true;
+ cx.putImageData(drag.snap,0,0);cx.strokeStyle='#4c7dff';cx.lineWidth=1;cx.setLineDash([4,3]);cx.strokeRect(drag.nx,drag.ny,i.w,i.h);cx.setLineDash([])};
+cv.onpointerleave=()=>{if(menu.open&&menu.hv>=0){menu.hv=-1;simMenu()}};
+cv.onpointerup=()=>{if(!drag)return;const d=drag;drag=null;
+ if(d.moved){d.it.b.setFieldValue(String(Math.round(d.nx+d.it.o)),'X');d.it.b.setFieldValue(String(Math.round(d.ny+d.it.o)),'Y');start()}
+ else if(d.it.bt)clicks.L=d.it.label};
+const upd=()=>{if(!sel)return;const [a,c]=sel.b.type==='show_text'?['SZ','SY']:['SC','SCY'];sel.b.setFieldValue(String(selSz.value),a);sel.b.setFieldValue(String(selSy.value),c);start()};
+selSz.oninput=()=>{if(selLk.checked)selSy.value=selSz.value;upd()};
+selSy.oninput=()=>{if(selLk.checked)selSz.value=selSy.value;upd()};
+selBtn.onchange=()=>{if(sel){sel.b.setFieldValue(selBtn.checked?'TRUE':'FALSE','BTN');start()}};
+document.getElementById('bImg').onclick=()=>fileEl.click();
+fileEl.onchange=()=>{const f=fileEl.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+ const s=Math.min(1,240/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+ const n=f.name.replace(/\.\w+$/,'').replace(/\W/g,'_').slice(0,12)||'img';let k=n,i=2;while(imgs[k])k=n+i++;
+ imgs[k]={url:c.toDataURL('image/png'),w,h};try{localStorage.setItem('sticks3-imgs',JSON.stringify(imgs))}catch(_){}
+ const nb=ws.newBlock('show_image');nb.setFieldValue(k,'IMG');const fit=String(Math.round(100*Math.min(1,96/Math.max(w,h))));nb.setFieldValue(fit,'SC');nb.setFieldValue(fit,'SCY');nb.initSvg();nb.render();
+ const hat=ws.getTopBlocks(true).find(b=>b.type==='when_start');
+ if(hat){let l=hat;while(l.getNextBlock())l=l.getNextBlock();l.nextConnection.connect(nb.previousConnection)}else nb.moveBy(40,200);
+ start()};im.src=fr.result};fr.readAsDataURL(f);fileEl.value=''};
+const pxo=document.getElementById('pxo'),pxc=document.getElementById('pxc'),pg=pxc.getContext('2d'),pxTool=document.getElementById('pxTool'),pxCol=document.getElementById('pxCol'),BK='#000000';
+let pxn=16,pxd=[],pxcol='#ff3b30',pxDn=0;
+function pxDraw(){const s=256/pxn;pg.fillStyle='#444';pg.fillRect(0,0,256,256);for(let y=0;y<pxn;y++)for(let x=0;x<pxn;x++){pg.fillStyle=pxd[y*pxn+x];pg.fillRect(x*s,y*s,s-1,s-1)}}
+function pxInit(){pxn=+document.getElementById('pxN').value;pxd=Array(pxn*pxn).fill(BK);pxDraw()}
+function pxFill(x,y){const t=pxd[y*pxn+x];if(t===pxcol)return;const st=[[x,y]];while(st.length){const [a,b]=st.pop();if(a<0||b<0||a>=pxn||b>=pxn||pxd[b*pxn+a]!==t)continue;pxd[b*pxn+a]=pxcol;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+function pxPaint(e,first){const r=pxc.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*pxn/r.width),y=Math.floor((e.clientY-r.top)*pxn/r.height);
+ if(x<0||y<0||x>=pxn||y>=pxn)return;const t=pxTool.value;
+ if(t==='Fill'){if(first)pxFill(x,y)}else pxd[y*pxn+x]=t==='Erase'?BK:pxcol;pxDraw()}
+['#000000','#ffffff','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#af52de','#ff2d92','#8e8e93','#a2845e','#1c3d5a','#7cd6ff','#ffd6a5'].forEach(c=>{const d=document.createElement('div');d.className='sw';d.style.background=c;d.onclick=()=>{pxcol=c;pxCol.value=c};document.getElementById('pxS').appendChild(d)});
+pxCol.oninput=()=>{pxcol=pxCol.value};
+document.getElementById('pxN').onchange=pxInit;document.getElementById('pxC').onclick=pxInit;
+document.getElementById('bPx').onclick=()=>{pxo.hidden=false;pxInit()};
+document.getElementById('pxX').onclick=()=>{pxo.hidden=true};
+pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);pxDn=1;pxPaint(e,1)};
+pxc.onpointermove=e=>{if(pxDn)pxPaint(e,0)};
+pxc.onpointerup=()=>{pxDn=0};
+document.getElementById('pxOk').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=pxn;const g=c.getContext('2d');
+ pxd.forEach((col,i)=>{g.fillStyle=col;g.fillRect(i%pxn,Math.floor(i/pxn),1,1)});
+ let k='pixel',i=2;while(imgs[k])k='pixel'+i++;imgs[k]={url:c.toDataURL('image/png'),w:pxn,h:pxn,px:true};try{localStorage.setItem('sticks3-imgs',JSON.stringify(imgs))}catch(_){}
+ const nb=ws.newBlock('show_image');nb.setFieldValue(k,'IMG');const sc=String(Math.min(1000,Math.max(100,Math.floor(64/pxn)*100)));nb.setFieldValue(sc,'SC');nb.setFieldValue(sc,'SCY');nb.initSvg();nb.render();
+ const hat=ws.getTopBlocks(true).find(b=>b.type==='when_start');
+ if(hat){let l=hat;while(l.getNextBlock())l=l.getNextBlock();l.nextConnection.connect(nb.previousConnection)}else nb.moveBy(40,200);
+ pxo.hidden=true;start()};
+const DEMO='<xml><block type="when_start" x="30" y="30"><next><block type="menu_open"><field name="TT">Main Menu</field><field name="IT">WiFi Names,Battery,Beep</field></block></next></block><block type="when_menu" x="30" y="170"><field name="M">WiFi Names</field><next><block type="wifi_list"><next><block type="wait_until"><value name="C"><block type="btn_pressed"><field name="B">A</field></block></value><next><block type="menu_open"><field name="TT">Main Menu</field><field name="IT">WiFi Names,Battery,Beep</field></block></next></block></next></block></next></block><block type="when_menu" x="30" y="400"><field name="M">Battery</field><next><block type="fill_screen"><next><block type="show_text"><value name="T"><block type="text_join"><value name="ADD0"><block type="text"><field name="TEXT">Battery </field></block></value><value name="ADD1"><block type="battery"></block></value></block></value><next><block type="wait_until"><value name="C"><block type="btn_pressed"><field name="B">A</field></block></value><next><block type="menu_open"><field name="TT">Main Menu</field><field name="IT">WiFi Names,Battery,Beep</field></block></next></block></next></block></next></block></next></block><block type="when_menu" x="30" y="620"><field name="M">Beep</field><next><block type="beep"><next><block type="menu_open"><field name="TT">Main Menu</field><field name="IT">WiFi Names,Battery,Beep</field></block></next></block></next></block></xml>';
+document.getElementById('demo').onclick=()=>{load(DEMO);render()};
+// ---- MicroPython (UIFlow2) generator + upload ----
+const pv=b=>'v_'+b.getField('VAR').getText().replace(/\W/g,'_'),ph=h=>'0x'+h.slice(1),pind=t=>t.split('\n').map(l=>l?'    '+l:l).join('\n');
+const pe=(b,n,d)=>{const t=b.getInputTargetBlock(n);return t?pf(t):d},pc=t=>{let o='';for(;t;t=t.getNextBlock())o+=pf(t);return o},ps=(b,n)=>pind(pc(b.getInputTargetBlock(n))||'pass\n');
+const pops={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>=',AND:'and',OR:'or',ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/',POWER:'**'};
+function pf(b){const f=k=>b.getFieldValue(k),e=(k,d)=>pe(b,k,d||'0');
+ switch(b.type){
+  case 'math_number':return String(f('NUM'));
+  case 'text':return JSON.stringify(f('TEXT'));
+  case 'logic_boolean':return f('BOOL')==='TRUE'?'True':'False';
+  case 'logic_compare':case 'logic_operation':case 'math_arithmetic':return '('+e('A')+' '+pops[f('OP')]+' '+e('B')+')';
+  case 'logic_negate':return '(not '+e('BOOL','False')+')';
+  case 'math_modulo':return '('+e('DIVIDEND')+' % '+e('DIVISOR','1')+')';
+  case 'math_random_int':return 'random.randint(int('+e('FROM')+'), int('+e('TO','10')+'))';
+  case 'text_length':return 'len(str('+e('VALUE','""')+'))';
+  case 'text_join':{const p=[];for(let i=0;i<b.itemCount_;i++)p.push('str('+e('ADD'+i,'""')+')');return '('+p.join('+')+')'}
+  case 'variables_get':return pv(b);
+  case 'loop_i':return 'i';
+  case 'battery':return 'M5.Power.getBatteryLevel()';
+  case 'btn_pressed':return 'Btn'+f('B')+'.isPressed()';
+  case 'timer_secs':return '(time.ticks_ms()/1000)';
+  case 'wifi_count':return 'len(_nets)';
+  case 'wifi_name':return '_nets[int('+e('I')+')][0].decode()';
+  case 'wifi_rssi':return '_nets[int('+e('I')+')][3]';
+  case 'wifi_connected':case 'internet_ok':return '_sta.isconnected()';
+  case 'wifi_ip':return '_sta.ifconfig()[0]';
+  case 'wifi_signal':return '_sta.status("rssi")';
+  case 'menu_choice':return '_ms';
+  case 'variables_set':return pv(b)+' = '+e('VALUE')+'\n';
+  case 'math_change':return pv(b)+' += '+e('DELTA','1')+'\n';
+  case 'controls_if':{let n=0,c='';while(b.getInput('IF'+n)){c+=(n?'elif ':'if ')+e('IF'+n,'False')+':\n'+ps(b,'DO'+n);n++}if(b.getInput('ELSE'))c+='else:\n'+ps(b,'ELSE');return c}
+  case 'controls_repeat_ext':return 'for _r in range(int('+e('TIMES')+')):\n'+ps(b,'DO');
+  case 'controls_whileUntil':{const c=e('BOOL','False');return 'while '+(f('MODE')==='UNTIL'?'not ('+c+')':c)+':\n'+ps(b,'DO')+'    time.sleep_ms(1)\n'}
+  case 'for_i':return 'for i in range(int('+e('N')+')):\n'+ps(b,'DO');
+  case 'fill_screen':return 'M5.Lcd.clear('+ph(f('C'))+')\n';
+  case 'show_text':{const t='str('+e('T','""')+')',x=f('X'),y=f('Y'),z=f('SZ'),c=ph(f('C'));return 'M5.Lcd.setTextColor('+c+', 0x000000)\nM5.Lcd.setTextSize('+z+')\nM5.Lcd.drawString('+t+', '+x+', '+y+')\n'+(f('BTN')==='TRUE'?'M5.Lcd.drawRect('+(x-4)+', '+(y-4)+', len('+t+')*'+6*z+'+8, '+(8*(f('SY')||z)+8)+', '+c+')\n':'')}
+  case 'draw_rect':return 'M5.Lcd.fillRect('+[f('X'),f('Y'),f('W'),f('H'),ph(f('C'))].join(', ')+')\n';
+  case 'draw_circle':return 'M5.Lcd.'+(f('F')==='TRUE'?'fillCircle':'drawCircle')+'('+[f('X'),f('Y'),f('R'),ph(f('C'))].join(', ')+')\n';
+  case 'draw_line':return 'M5.Lcd.drawLine('+[f('X1'),f('Y1'),f('X2'),f('Y2'),ph(f('C'))].join(', ')+')\n';
+  case 'set_brightness':return 'M5.Lcd.setBrightness(int('+e('V','128')+'))\n';
+  case 'wait_secs':return 'time.sleep('+e('S','1')+')\n';
+  case 'wait_until':return 'while not ('+e('C','True')+'):\n    M5.update()\n    time.sleep_ms(10)\n';
+  case 'beep':return 'M5.Speaker.tone('+f('F')+', '+f('MS')+')\n';
+  case 'wifi_scan':return '_sta.active(True)\n_nets = _sta.scan()\n';
+  case 'wifi_connect':return '_sta.active(True)\n_sta.connect('+JSON.stringify(f('S'))+', '+JSON.stringify(f('P'))+')\nfor _w in range(60):\n    if _sta.isconnected(): break\n    time.sleep_ms(200)\n';
+  case 'wifi_list':return 'wifiShow()\n';
+  case 'menu_open':return 'menuOpen('+JSON.stringify(f('TT'))+', '+JSON.stringify(f('IT').split(',').map(s=>s.trim()))+')\n';
+ }return b.outputConnection?'0':'# not supported in MicroPython mode: '+b.type+'\n'}
+const PYPRE=`import M5, time, random, network
+from M5 import *
+_sta = network.WLAN(network.STA_IF)
+_nets = []
+_m = []; _mi = 0; _mo = False; _mn = False; _ms = ""; _mt = ""
+def menuDraw():
+    M5.Lcd.clear(0x000000)
+    M5.Lcd.setTextSize(2)
+    M5.Lcd.setTextColor(0x00A0FF, 0x000000)
+    M5.Lcd.drawString(_mt, 4, 4)
+    first = max(0, min(_mi - 2, len(_m) - 5))
+    for k in range(5):
+        j = first + k
+        if j >= len(_m): break
+        y = 26 + k * 21
+        s = (j == _mi)
+        M5.Lcd.fillRect(2, y, 236, 19, 0x00FF00 if s else 0x000000)
+        M5.Lcd.setTextColor(0x000000 if s else 0xFFFFFF, 0x00FF00 if s else 0x000000)
+        M5.Lcd.drawString(_m[j], 8, y + 2)
+def menuOpen(t, items):
+    global _mt, _m, _mi, _mo
+    _mt = t; _m = items; _mi = 0; _mo = True; menuDraw()
+def wifiShow():
+    global _nets
+    M5.Lcd.clear(0x000000)
+    M5.Lcd.setTextSize(1)
+    M5.Lcd.setTextColor(0xFFFFFF, 0x000000)
+    M5.Lcd.drawString("Scanning...", 4, 4)
+    _sta.active(True)
+    _nets = _sta.scan()
+    M5.Lcd.clear(0x000000)
+    M5.Lcd.drawString("WiFi networks: " + str(len(_nets)), 4, 4)
+    for k in range(min(len(_nets), 11)):
+        M5.Lcd.drawString(_nets[k][0].decode()[:26] + " " + str(_nets[k][3]), 4, 18 + k * 10)
+`;
+function genPy(){let st='',lp='';
+ ws.getTopBlocks(true).forEach(b=>{const body=pc(b.getNextBlock());
+  if(b.type==='when_start')st+=body;
+  else if(b.type==='when_forever')lp+=body;
+  else if(b.type==='when_button'||(b.type==='when_label'&&b.getFieldValue('B')!=='N'))lp+='if Btn'+b.getFieldValue('B')+'.wasClicked():\n'+pind(body||'pass\n');
+  else if(b.type==='when_menu')lp+='if _mn and _ms == '+JSON.stringify(b.getFieldValue('M'))+':\n'+pind(body||'pass\n')});
+ const vars=[...new Set(ws.getAllBlocks().filter(b=>/^variables_/.test(b.type)||b.type==='math_change').map(pv))].map(x=>x+' = 0\n').join('');
+ return PYPRE+vars+'\nM5.begin()\nM5.Lcd.setRotation(1)\nM5.Lcd.clear(0x000000)\n'+st+'\nwhile True:\n    M5.update()\n    _mn = False\n    if _mo:\n        if BtnB.wasClicked():\n            _mi = (_mi + 1) % len(_m); menuDraw()\n        if BtnA.wasClicked():\n            _ms = _m[_mi]; _mo = False; _mn = True\n'+pind(lp)+'    time.sleep_ms(10)\n'}
+const tabs=()=>['Ino','Py'].forEach(k=>document.getElementById('t'+k).classList.toggle('on',mode===k.toLowerCase()));
+document.getElementById('tIno').onclick=()=>{mode='ino';tabs();render()};
+document.getElementById('tPy').onclick=()=>{mode='py';tabs();render()};
+async function upload(){
+ if(!('serial' in navigator)){stat.textContent='Upload needs Web Serial: open the downloaded file in Chrome or Edge';return}
+ try{const port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+  const w=port.writable.getWriter(),enc=new TextEncoder(),sl=ms=>new Promise(r=>setTimeout(r,ms));
+  stat.textContent='Uploading...';
+  await w.write(enc.encode('\x03\x03'));await sl(200);await w.write(enc.encode('\x01'));await sl(200);
+  const data=enc.encode(genPy());for(let i=0;i<data.length;i+=128){await w.write(data.slice(i,i+128));await sl(15)}
+  await w.write(enc.encode('\x04'));await sl(300);w.releaseLock();await port.close();stat.textContent='Uploaded: running on the StickS3'
+ }catch(e){stat.textContent='Upload failed: '+e.message}}
+document.getElementById('up').onclick=upload;
+document.getElementById('bIr').onclick=()=>{const c=+document.getElementById('irN').value||0;irQ.push({cmd:c,addr:0});stat.textContent='IR in: command '+c};
+start();
+document.getElementById('reset').onclick=()=>{load(starter);render()};
+document.getElementById('copy').onclick=async function(){
+ try{await navigator.clipboard.writeText(codeEl.value)}catch(_){codeEl.select();document.execCommand('copy')}
+ const b=this;b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy code',1500)};
+</script>
+</body>
+</html>
